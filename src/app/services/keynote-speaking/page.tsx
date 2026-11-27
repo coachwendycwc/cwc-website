@@ -73,8 +73,8 @@ export default function KeynoteSpeakingPage() {
                 <div className="absolute -inset-4 bg-gradient-to-br from-[#C4D82E]/20 to-[#3EBCE8]/20 rounded-3xl blur-2xl" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={`${siteConfig.basePath}/images/new/wendy-keynote-panel.jpg`}
-                  alt="Wendy Perdomo speaking on a panel"
+                  src={`${siteConfig.basePath}/images/new/wendy-keynote-stage.jpg`}
+                  alt="Wendy Perdomo delivering a keynote on stage"
                   className="relative w-full h-auto rounded-2xl shadow-xl object-cover"
                 />
               </div>
