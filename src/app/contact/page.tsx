@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import emailjs from "@emailjs/browser";
 import { Header, Footer, Toast } from "@/components";
 
@@ -22,6 +22,17 @@ export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const handleCloseToast = useCallback(() => setShowToast(false), []);
 
+  // Spam guard (added 2026-12-03 after the third bot submission reached Wendy's inbox).
+  // 1. Honeypot: a field humans never see; form-filler bots fill every input they find.
+  // 2. Timing: bots submit in well under a second; a person needs several seconds to type.
+  // A tripped guard shows the normal success toast and sends nothing, so the bot learns nothing.
+  const MIN_FILL_MS = 4000;
+  const [honeypot, setHoneypot] = useState("");
+  const openedAt = useRef<number>(0);
+  useEffect(() => {
+    openedAt.current = Date.now();
+  }, []);
+
   const organizationalServices = [
     "Keynote Speaking",
     "Strategic Leadership & Board Retreats",
@@ -35,6 +46,16 @@ export default function ContactPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const looksLikeBot = honeypot.trim() !== "" || Date.now() - openedAt.current < MIN_FILL_MS;
+    if (looksLikeBot) {
+      setToastMessage("Message sent successfully! We'll get back to you within 1 business day.");
+      setToastType("success");
+      setShowToast(true);
+      setFormData({ name: "", email: "", company: "", role: "", teamSize: "", type: "organization", service: "", message: "" });
+      return;
+    }
+
     setIsSubmitting(true);
 
     const templateParams = {
@@ -106,6 +127,19 @@ export default function ContactPage() {
               {/* Form */}
               <div>
                 <form onSubmit={handleSubmit} className="space-y-6">
+                  {/* Honeypot: off-screen, not in the tab order, hidden from screen readers. Leave empty. */}
+                  <div aria-hidden="true" className="absolute -left-[9999px] top-0 h-px w-px overflow-hidden">
+                    <label htmlFor="company_website">Website</label>
+                    <input
+                      type="text"
+                      id="company_website"
+                      name="company_website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={honeypot}
+                      onChange={(e) => setHoneypot(e.target.value)}
+                    />
+                  </div>
                   <div>
                     <label htmlFor="name" className="block text-sm font-medium text-[#1A1A1A] mb-2">
                       Full Name *
